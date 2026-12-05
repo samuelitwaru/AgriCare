@@ -8,3 +8,6 @@ staticfiles/
 media/
 *.log
 .DS_Store
+# Local database copies/backups (contain user accounts, password hashes and tokens)
+*.sqlite3*
+*.bak*
