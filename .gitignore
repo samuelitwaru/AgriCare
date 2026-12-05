@@ -9,6 +9,9 @@ AgriCare/**/__pycache__/
 AgriCare/*.pyc
 AgriCare/**/*.pyc
 AgriCare/db.sqlite3
+# Local database copies/backups (contain user accounts, password hashes and tokens)
+AgriCare/*.sqlite3*
+AgriCare/*.bak*
 AgriCare/.env
 AgriCare/secrets/
 AgriCare/staticfiles/

@@ -25,6 +25,13 @@ NDVI_MEDIUM_RISK_THRESHOLD = 0.5
 
 RAINFALL_ADVISORY_VALIDITY_DAYS = 7
 NDVI_ADVISORY_VALIDITY_DAYS = 14  # matches the MOD13Q1 composite cadence
+# Ignore composites older than this relative to as_of (~2 MOD13Q1 cycles),
+# so a stale reading isn't presented as current vegetation health.
+NDVI_MAX_AGE_DAYS = 32
+
+
+def _fmt(day):
+    return f"{day.day} {day:%b %Y}"
 
 
 @dataclass
@@ -53,10 +60,10 @@ def evaluate_rainfall(zone, as_of):
         advisory_type="drought_risk",
         title="Low rainfall in your area",
         message=(
-            f"Only {total_rainfall:.1f}mm of rain has fallen in your district over the last "
-            f"{observed_days} observed days (target: {LOW_RAINFALL_THRESHOLD_MM}mm+ over "
-            f"{RAINFALL_WINDOW_DAYS} days). Consider delaying planting or prioritizing "
-            "drought-tolerant practices until rainfall improves."
+            f"Only {total_rainfall:.1f}mm of rain fell in your district between "
+            f"{_fmt(window_start)} and {_fmt(as_of)} ({observed_days} days of data; target: "
+            f"{LOW_RAINFALL_THRESHOLD_MM}mm+ over {RAINFALL_WINDOW_DAYS} days). Consider delaying "
+            "planting or prioritizing drought-tolerant practices until rainfall improves."
         ),
         risk_level="high" if total_rainfall < LOW_RAINFALL_THRESHOLD_MM / 2 else "medium",
         validity_days=RAINFALL_ADVISORY_VALIDITY_DAYS,
@@ -65,7 +72,11 @@ def evaluate_rainfall(zone, as_of):
 
 def evaluate_ndvi(zone, as_of):
     latest = (
-        zone.weather_observations.filter(observed_date__lte=as_of, ndvi__isnull=False)
+        zone.weather_observations.filter(
+            observed_date__lte=as_of,
+            observed_date__gte=as_of - timedelta(days=NDVI_MAX_AGE_DAYS),
+            ndvi__isnull=False,
+        )
         .order_by("-observed_date")
         .first()
     )
@@ -84,7 +95,7 @@ def evaluate_ndvi(zone, as_of):
         title="Vegetation stress detected",
         message=(
             f"Satellite vegetation health (NDVI) in your district is {latest.ndvi:.2f} as of "
-            f"{latest.observed_date}, below the healthy range. This can indicate water stress, "
+            f"{_fmt(latest.observed_date)}, below the healthy range. This can indicate water stress, "
             "poor soil conditions, or early-stage pest/disease pressure."
         ),
         risk_level=risk_level,

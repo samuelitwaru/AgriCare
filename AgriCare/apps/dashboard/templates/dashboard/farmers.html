@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Farmers - AgriCare Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Farmers</h2>
+    <a href="{% url 'dashboard:farmer-add' %}" role="button">+ Add farmer</a>
+</div>
+
+<form method="get" class="filter-bar" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name, phone or group" aria-label="Search farmers">
+    <button type="submit">Search</button>
+</form>
+
+<table class="dashboard-table">
+    <thead>
+        <tr><th>Name</th><th>Phone</th><th>Language</th><th>Group / cooperative</th><th>Farms</th><th>App login</th><th>Registered</th></tr>
+    </thead>
+    <tbody>
+    {% for farmer in farmers %}
+        <tr>
+            <td>{{ farmer.get_full_name|default:farmer.username }}</td>
+            <td>{{ farmer.phone_number|default:"—" }}</td>
+            <td>{{ farmer.preferred_language }}</td>
+            <td>{{ farmer.organization|default:"—" }}</td>
+            <td>{{ farmer.farm_count }}</td>
+            <td>{% if farmer.has_usable_password %}Yes{% else %}<small>SMS only</small>{% endif %}</td>
+            <td>{{ farmer.date_joined|date:"Y-m-d" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="7">{% if q %}No farmers match "{{ q }}".{% else %}No farmers registered yet.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% include "dashboard/_pagination.html" %}
+{% endblock %}

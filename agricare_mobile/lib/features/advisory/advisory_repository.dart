@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../auth/auth_controller.dart';
 import 'models/advisory.dart';
 
 class AdvisoryRepository {
@@ -23,6 +24,11 @@ final advisoryRepositoryProvider = Provider<AdvisoryRepository>((ref) {
   return AdvisoryRepository(ref.watch(dioProvider));
 });
 
-final advisoryListProvider = FutureProvider<List<Advisory>>((ref) {
+/// autoDispose so the list is re-fetched each time the Advisories tab is
+/// opened (advisories are generated server-side on a schedule, so a cached
+/// list goes stale), and keyed on the signed-in user so logging in as a
+/// different account never shows the previous account's feed.
+final advisoryListProvider = FutureProvider.autoDispose<List<Advisory>>((ref) {
+  ref.watch(authControllerProvider.select((auth) => auth.value?.id));
   return ref.watch(advisoryRepositoryProvider).list();
 });

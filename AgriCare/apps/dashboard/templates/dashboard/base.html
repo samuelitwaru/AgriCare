@@ -15,6 +15,18 @@
         .stat-card span { color: var(--pico-muted-color); font-size: 0.9rem; }
         table.dashboard-table { font-size: 0.92rem; }
         .filter-bar { max-width: 320px; margin-bottom: 1rem; }
+        .logout-form { margin: 0; }
+        .logout-link { background: none; border: none; padding: 0; margin: 0; width: auto; color: var(--pico-primary); cursor: pointer; font: inherit; }
+        .logout-link:hover { text-decoration: underline; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .page-header h2 { margin: 0; }
+        form[role="search"] { display: flex; gap: 0.5rem; max-width: 480px; }
+        form[role="search"] input, form[role="search"] button { margin-bottom: 0; }
+        form[role="search"] button { width: auto; }
+        .form-card { max-width: 720px; }
+        .flash { padding: 0.75rem 1rem; margin-bottom: 1rem; }
+        .flash-success { border-left: 4px solid #1e8449; }
+        .flash-error { border-left: 4px solid #c0392b; }
         .pagination { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; }
     </style>
 </head>
@@ -26,16 +38,26 @@
     <ul>
         <li><a href="{% url 'dashboard:home' %}">Overview</a></li>
         <li><a href="{% url 'dashboard:zones' %}">Zones</a></li>
+        <li><a href="{% url 'dashboard:farmers' %}">Farmers</a></li>
         <li><a href="{% url 'dashboard:farms' %}">Farms</a></li>
         <li><a href="{% url 'dashboard:advisories' %}">Advisories</a></li>
         <li><a href="{% url 'dashboard:outcomes' %}">Farmer Reports</a></li>
     </ul>
     <ul>
         <li>{{ request.user.username }}</li>
-        <li><a href="{% url 'dashboard:logout' %}">Logout</a></li>
+        <li>
+            {# Django's LogoutView only accepts POST (a GET link returns 405). #}
+            <form method="post" action="{% url 'dashboard:logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">Logout</button>
+            </form>
+        </li>
     </ul>
 </nav>
 <main class="container">
+    {% for message in messages %}
+        <article class="flash flash-{{ message.tags }}">{{ message }}</article>
+    {% endfor %}
     {% block content %}{% endblock %}
 </main>
 </body>
