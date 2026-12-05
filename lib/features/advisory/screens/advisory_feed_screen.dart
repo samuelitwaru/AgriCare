@@ -65,6 +65,11 @@ class AdvisoryFeedScreen extends ConsumerWidget {
   }
 }
 
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// e.g. "30 Sep 2026" - unambiguous regardless of the reader's date convention.
+String _formatDate(DateTime date) => '${date.day} ${_months[date.month - 1]} ${date.year}';
+
 class _AdvisoryCard extends StatelessWidget {
   const _AdvisoryCard({required this.advisory, required this.riskColor});
 
@@ -74,6 +79,7 @@ class _AdvisoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: advisory.isActive ? null : Theme.of(context).colorScheme.surfaceContainerHighest,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -99,9 +105,24 @@ class _AdvisoryCard extends StatelessWidget {
             Text(advisory.message),
             const SizedBox(height: 8),
             Text(
-              '${advisory.riskLevel.toUpperCase()} risk · ${advisory.generatedAt.toLocal().toString().split('.').first}',
+              '${advisory.riskLevel.toUpperCase()} risk',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (advisory.dataAsOf != null)
+              Text(
+                'Based on data up to ${_formatDate(advisory.dataAsOf!)}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (advisory.validUntil != null)
+              Text(
+                advisory.isActive
+                    ? 'Valid until ${_formatDate(advisory.validUntil!.toLocal())}'
+                    : 'Expired on ${_formatDate(advisory.validUntil!.toLocal())}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: advisory.isActive ? null : Theme.of(context).colorScheme.error,
+                    ),
+              ),
           ],
         ),
       ),

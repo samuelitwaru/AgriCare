@@ -24,20 +24,28 @@ class AuthController extends AsyncNotifier<User?> {
     }
   }
 
-  Future<void> login({required String username, required String password}) async {
+  Future<void> login({required String email, required String password}) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final token = await ref.read(authRepositoryProvider).login(username: username, password: password);
+      final token = await ref.read(authRepositoryProvider).login(email: email, password: password);
       await ref.read(tokenStorageProvider).write(token);
       return ref.read(authRepositoryProvider).me();
     });
   }
 
-  Future<void> register({required String username, required String password, String? phoneNumber}) async {
+  Future<void> register({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    String? phoneNumber,
+  }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       final (user, token) = await ref.read(authRepositoryProvider).register(
-            username: username,
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
             password: password,
             phoneNumber: phoneNumber,
           );

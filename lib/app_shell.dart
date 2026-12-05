@@ -54,9 +54,13 @@ class _ProfileTab extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(radius: 32, child: Text((user?.username ?? '?').substring(0, 1).toUpperCase())),
+          CircleAvatar(
+            radius: 32,
+            child: Text(user == null || user.displayName.isEmpty ? '?' : user.displayName[0].toUpperCase()),
+          ),
           const SizedBox(height: 12),
-          Text(user?.username ?? '', style: Theme.of(context).textTheme.titleLarge),
+          Text(user?.displayName ?? '', style: Theme.of(context).textTheme.titleLarge),
+          if (user != null && user.email.isNotEmpty) Text(user.email),
           Text(user?.role ?? ''),
           if (user?.phoneNumber.isNotEmpty ?? false) Text(user!.phoneNumber),
           const SizedBox(height: 24),

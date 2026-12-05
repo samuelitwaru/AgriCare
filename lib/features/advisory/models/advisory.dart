@@ -8,6 +8,9 @@ class Advisory {
     required this.riskLevel,
     required this.source,
     required this.generatedAt,
+    this.dataAsOf,
+    this.validUntil,
+    this.isActive = true,
   });
 
   factory Advisory.fromJson(Map<String, dynamic> json) => Advisory(
@@ -19,7 +22,12 @@ class Advisory {
         riskLevel: json['risk_level'] as String,
         source: json['source'] as String,
         generatedAt: DateTime.parse(json['generated_at'] as String),
+        dataAsOf: _parseDate(json['data_as_of']),
+        validUntil: _parseDate(json['valid_until']),
+        isActive: json['is_active'] as bool? ?? true,
       );
+
+  static DateTime? _parseDate(Object? value) => value == null ? null : DateTime.parse(value as String);
 
   final int id;
   final int farmId;
@@ -29,4 +37,13 @@ class Advisory {
   final String riskLevel; // low | medium | high
   final String source; // rule_based | ml_model | gen_ai
   final DateTime generatedAt;
+
+  /// Last date of the weather/satellite data this advisory was computed from.
+  final DateTime? dataAsOf;
+
+  /// End of the period the advisory applies to (counted from [dataAsOf]).
+  final DateTime? validUntil;
+
+  /// False once [validUntil] has passed (as decided by the server).
+  final bool isActive;
 }
