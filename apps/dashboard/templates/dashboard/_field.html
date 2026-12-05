@@ -1,0 +1,6 @@
+<label>
+    {{ field.label }}{% if field.field.required %} *{% endif %}
+    {{ field }}
+    {% for error in field.errors %}<small class="risk-high">{{ error }}</small>{% endfor %}
+    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+</label>

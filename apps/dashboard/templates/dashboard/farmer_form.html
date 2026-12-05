@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Add farmer - AgriCare Dashboard{% endblock %}
+{% block content %}
+<p><a href="{% url 'dashboard:farmers' %}">&larr; Farmers</a></p>
+<article class="form-card">
+    <h2>Add farmer</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="risk-high">{{ error }}</p>{% endfor %}
+        <div class="grid">
+            {% include "dashboard/_field.html" with field=form.first_name %}
+            {% include "dashboard/_field.html" with field=form.last_name %}
+        </div>
+        <div class="grid">
+            {% include "dashboard/_field.html" with field=form.phone_number %}
+            {% include "dashboard/_field.html" with field=form.preferred_language %}
+        </div>
+        {% include "dashboard/_field.html" with field=form.organization %}
+        <div class="grid">
+            {% include "dashboard/_field.html" with field=form.email %}
+            {% include "dashboard/_field.html" with field=form.password %}
+        </div>
+        <button type="submit">Register farmer</button>
+    </form>
+</article>
+{% endblock %}

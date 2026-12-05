@@ -1,15 +1,23 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib import messages
 from django.contrib.auth.views import LoginView, LogoutView
+from django.db.models import Count, Q
+from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import ListView, TemplateView
+from django.views.generic import CreateView, ListView, TemplateView
 
+from apps.accounts.models import User
 from apps.advisory.models import Advisory
 from apps.farms.models import Farm, FarmOutcome
 from apps.geodata.models import AgroecologicalZone
 
+from .forms import FarmerCreateForm
+
 
 class DashboardLoginView(LoginView):
     template_name = "dashboard/login.html"
+    # "/" redirects here, so send already-logged-in users on to the dashboard.
+    redirect_authenticated_user = True
 
 
 class DashboardLogoutView(LogoutView):
@@ -75,6 +83,45 @@ class ZoneListView(StaffRequiredMixin, ListView):
                 zone.weather_observations.all(), key=lambda w: w.observed_date, default=None
             )
         return context
+
+
+class FarmerListView(StaffRequiredMixin, ListView):
+    template_name = "dashboard/farmers.html"
+    context_object_name = "farmers"
+    paginate_by = 50
+
+    def get_queryset(self):
+        # role defaults to "farmer" for every account, so staff/admin users
+        # created via createsuperuser or the admin would otherwise show here.
+        qs = User.objects.filter(role=User.Role.FARMER, is_staff=False).annotate(farm_count=Count("farms")).order_by("-date_joined")
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            qs = qs.filter(
+                Q(first_name__icontains=query)
+                | Q(last_name__icontains=query)
+                | Q(username__icontains=query)
+                | Q(phone_number__icontains=query)
+                | Q(organization__icontains=query)
+            )
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["q"] = self.request.GET.get("q", "").strip()
+        return context
+
+
+class FarmerCreateView(StaffRequiredMixin, CreateView):
+    template_name = "dashboard/farmer_form.html"
+    form_class = FarmerCreateForm
+    success_url = reverse_lazy("dashboard:farmers")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        farmer = self.object
+        note = "" if farmer.has_usable_password() else " No password set, so they can't log in to the app yet."
+        messages.success(self.request, f"Registered {farmer.get_full_name()} ({farmer.phone_number}).{note}")
+        return response
 
 
 class FarmListView(StaffRequiredMixin, ListView):

@@ -21,7 +21,17 @@ class Advisory(models.Model):
     risk_level = models.CharField(max_length=16, choices=RiskLevel.choices, default=RiskLevel.LOW)
     source = models.CharField(max_length=16, choices=Source.choices, default=Source.RULE_BASED)
     generated_at = models.DateTimeField(auto_now_add=True)
+    # The last date of observations the advisory was computed from. Data
+    # sources lag (CHIRPS by weeks), so this can be well before generated_at;
+    # valid_until is counted from this date, not from when the job ran.
+    data_as_of = models.DateField(null=True, blank=True)
     valid_until = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def is_active(self):
+        from django.utils import timezone
+
+        return self.valid_until is None or self.valid_until >= timezone.now()
 
     def __str__(self):
         return f"{self.advisory_type} - {self.farm}"

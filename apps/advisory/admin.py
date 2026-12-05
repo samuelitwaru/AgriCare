@@ -10,6 +10,6 @@ class AdvisoryDeliveryInline(admin.TabularInline):
 
 @admin.register(Advisory)
 class AdvisoryAdmin(admin.ModelAdmin):
-    list_display = ("advisory_type", "farm", "risk_level", "source", "generated_at")
+    list_display = ("advisory_type", "farm", "risk_level", "source", "data_as_of", "valid_until", "generated_at")
     list_filter = ("advisory_type", "risk_level", "source")
     inlines = [AdvisoryDeliveryInline]
